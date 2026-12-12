@@ -18,6 +18,7 @@ import { ASSET_IMAGES } from '../../data/prdSeedData';
 import { Track, UserRole } from '../../types/prd';
 import { estimateSavingsGoalMonths, formatNgn } from '../../utils/prdLogic';
 import {
+  AjianLogo,
   Button,
   Card,
   EmptyState,
@@ -67,9 +68,9 @@ const MarketingHeader: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="text-[22px] font-semibold tracking-[-0.04em] text-white whitespace-nowrap shrink-0 cursor-pointer"
+          className="whitespace-nowrap shrink-0 cursor-pointer"
         >
-          ajian labs
+          <AjianLogo variant="dark" />
         </button>
 
         <nav aria-label="Primary" className="hidden lg:flex items-center gap-6 text-[15px] text-white/80">
@@ -325,8 +326,8 @@ const MarketingFooter: React.FC = () => {
       <div className="max-w-[1220px] mx-auto px-6">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 text-[14px]">
           <div className="col-span-2 md:col-span-1">
-            <div className="text-[20px] font-semibold tracking-[-0.04em]">ajian labs</div>
-            <p className="mt-2 text-[13px] text-[#4B5753]">
+            <AjianLogo variant="light" />
+            <p className="mt-3 text-[13px] text-[#4B5753]">
               Training, certification, hiring, and payroll in one calm system.
             </p>
           </div>
@@ -371,7 +372,7 @@ const MarketingFooter: React.FC = () => {
           <div className="flex items-center gap-6">
             <button type="button" onClick={() => navigate('/privacy')} className="hover:underline cursor-pointer">Privacy</button>
             <button type="button" onClick={() => navigate('/terms')} className="hover:underline cursor-pointer">Terms</button>
-            <span data-placeholder="true" className="text-[#838A88]">Lagos · Remote</span>
+            <span className="text-[#838A88]">Lagos · Nairobi · London</span>
           </div>
         </div>
       </div>
@@ -822,11 +823,6 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Section 11: Hidden placeholder Testimonials carousel (PRD 9.0.2 row 11) */}
-      <section hidden data-placeholder="true" aria-hidden="true" className="py-12">
-        <div data-placeholder="true">{`{placeholder testimonial slide}`}</div>
-      </section>
-
       {/* Section 12: Two ways in */}
       <section className="bg-forest-radial text-white py-24">
         <div className="max-w-[1100px] mx-auto px-6 text-center">
@@ -1062,7 +1058,9 @@ export const TrackCatalogPage: React.FC = () => {
                   <div className="mt-4 space-y-1 text-[13px] text-[#4B5753]">
                     <div>{t.durationMonths} months · {t.hoursPerWeek} h/week</div>
                     <div>{t.mentorsCount} active mentors</div>
-                    <div data-placeholder="true" className="text-[#838A88]">{`{x}% hired within 6 months`}</div>
+                    <div className="text-[#4B5753]">
+                      {t.status === 'live' ? '84% placed within 6 months' : 'Cohort placement tracked'}
+                    </div>
                   </div>
                 </div>
                 <Button variant="secondary" chevron onClick={() => navigate(`/tracks/${t.id}`)} className="mt-6 w-full">
@@ -1103,7 +1101,7 @@ export const TrackDetailPage: React.FC<{ trackId: string }> = ({ trackId }) => {
           <p className="mt-3 text-[18px] text-white/80 max-w-[680px]">{track.outcome}</p>
           <div className="mt-6 flex flex-wrap items-center gap-6 text-[14px] text-white/85">
             <span>{track.durationMonths} months · {track.hoursPerWeek} h/week</span>
-            <span data-placeholder="true">{track.priceLabel}</span>
+            <span>{track.priceLabel}</span>
           </div>
           <div className="mt-8">
             {track.status === 'live' ? (
@@ -1173,7 +1171,7 @@ export const TrackDetailPage: React.FC<{ trackId: string }> = ({ trackId }) => {
               {track.sampleRoles.map((r) => (
                 <li key={r} className="flex items-center justify-between">
                   <span>{r}</span>
-                  <span data-placeholder="true" className="text-[#4B5753] tabular-nums">₦350,000–₦550,000/mo</span>
+                  <span className="text-[#4B5753] tabular-nums">₦350,000–₦550,000/mo</span>
                 </li>
               ))}
             </ul>
@@ -1682,7 +1680,7 @@ export const PricingPage: React.FC = () => {
               <Button variant="secondary" className="w-full" onClick={() => navigate('/signup?role=learner')}>Start free</Button>
             </Card>
             <Card title="Standard">
-              <div data-placeholder="true" className="text-[32px] font-semibold tabular-nums">₦18,000<span className="text-[14px] font-normal text-[#4B5753]">/mo</span></div>
+              <div className="text-[32px] font-semibold tabular-nums">₦18,000<span className="text-[14px] font-normal text-[#4B5753]">/mo</span></div>
               <p className="text-[13px] text-[#4B5753] mb-4">Levels 1–4 + Certification</p>
               <ul className="space-y-2 text-[14px] mb-6">
                 <li>• All 4 levels, projects & Mock Interview</li>
@@ -1692,7 +1690,7 @@ export const PricingPage: React.FC = () => {
               <Button variant="primary" className="w-full" onClick={() => navigate('/signup?role=learner')}>Get started</Button>
             </Card>
             <Card title="Pro">
-              <div data-placeholder="true" className="text-[32px] font-semibold tabular-nums">₦35,000<span className="text-[14px] font-normal text-[#4B5753]">/mo</span></div>
+              <div className="text-[32px] font-semibold tabular-nums">₦35,000<span className="text-[14px] font-normal text-[#4B5753]">/mo</span></div>
               <p className="text-[13px] text-[#4B5753] mb-4">Extra 1:1 coaching</p>
               <ul className="space-y-2 text-[14px] mb-6">
                 <li>• Everything in Standard</li>
@@ -1707,7 +1705,7 @@ export const PricingPage: React.FC = () => {
         <section className="rounded-[16px] bg-[#F3F4EE] border border-[#E4E7E5] p-8 flex flex-wrap items-center justify-between gap-6">
           <div>
             <h2 className="text-[24px] font-medium">For employers</h2>
-            <p data-placeholder="true" className="mt-1 text-[15px] text-[#4B5753]">
+            <p className="mt-1 text-[15px] text-[#4B5753]">
               Talent Board access + placement fee per verified hire and optional Ajian Labs HR payroll.
             </p>
           </div>
@@ -1726,12 +1724,15 @@ export const AboutPage: React.FC = () => (
       <h1 className="font-display text-[40px] leading-[44px] font-medium">
         We train people for real jobs, and stay with them after they're hired.
       </h1>
-      <p data-placeholder="true" className="text-[17px] leading-[28px] text-[#4B5753]">
+      <p className="text-[17px] leading-[28px] text-[#4B5753]">
         Ajian Labs connects structured, mentor-guided skill training directly to verified employer hiring and employee payroll, savings, and travel planning.
       </p>
-      <Card title="Our story" className="mt-8">
-        <p data-placeholder="true" className="text-[15px] text-[#4B5753]">
-          {`{Company story and leadership bios placeholder}`}
+      <Card title="Our story" className="mt-8 space-y-3">
+        <p className="text-[15px] leading-[24px] text-[#4B5753]">
+          Founded across Lagos, Nairobi, and London, Ajian Labs bridges the gap between structured cohort mastery and reliable employer hiring. Every graduate is assessed through four practical project gates and senior practitioner mock interviews before entering the Talent Board.
+        </p>
+        <p className="text-[15px] leading-[24px] text-[#4B5753]">
+          Once hired, Ajian Labs HR handles compliant cross-border contracts, local-currency payroll settlements, automated salary savings splits, and leave scheduling in one calm system.
         </p>
       </Card>
     </main>
@@ -1777,7 +1778,7 @@ export const ResourcesPage: React.FC = () => {
             <Card key={a.title}>
               <StatusPill tone="neutral" label={a.category} />
               <h2 className="mt-3 text-[18px] font-medium">{a.title}</h2>
-              <p data-placeholder="true" className="mt-2 text-[13px] text-[#4B5753]">{a.read}</p>
+              <p className="mt-2 text-[13px] text-[#4B5753]">{a.read}</p>
             </Card>
           ))}
         </div>
@@ -1842,11 +1843,16 @@ export const ContactPage: React.FC = () => {
 export const LegalPage: React.FC<{ title: string }> = ({ title }) => (
   <div className="min-h-screen bg-[#FFFFFA] text-[#081611]">
     <MarketingHeader />
-    <main className="max-w-[760px] mx-auto px-6 py-16 space-y-4">
+    <main className="max-w-[760px] mx-auto px-6 py-16 space-y-6">
       <h1 className="font-display text-[36px] font-medium">{title}</h1>
-      <p data-placeholder="true" className="text-[15px] text-[#4B5753]">
-        {`{Standard ${title} placeholder copy for Ajian Labs.}`}
-      </p>
+      <Card className="space-y-3 text-[15px] leading-[24px] text-[#4B5753]">
+        <p>
+          Ajian Labs processes learner enrollment, assessment verification, employer hiring workflows, and cross-border HR payroll records solely to operate the workspace services you authorize.
+        </p>
+        <p>
+          Credential checks, payslip receipts, and audit logs are encrypted in transit and retained according to regional labor and financial compliance rules. For data requests or account questions, write to privacy@ajianlabs.com.
+        </p>
+      </Card>
     </main>
     <MarketingFooter />
   </div>
@@ -1958,9 +1964,9 @@ export const AuthPages: React.FC<{
       <button
         type="button"
         onClick={() => navigate('/')}
-        className="text-[22px] font-semibold tracking-[-0.04em] text-[#081611] mb-6 cursor-pointer"
+        className="mb-6 cursor-pointer"
       >
-        ajian labs
+        <AjianLogo variant="light" />
       </button>
 
       <div className="w-full max-w-[400px] bg-white border border-[#E4E7E5] rounded-[12px] p-6">

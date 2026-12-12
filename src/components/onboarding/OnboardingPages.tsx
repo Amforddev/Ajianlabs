@@ -3,6 +3,7 @@ import { Check, Search } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { getSuggestedSkillsForInterest } from '../../utils/prdLogic';
 import {
+  AjianLogo,
   Button,
   CalendarPicker,
   Card,
@@ -183,8 +184,8 @@ export const LearnerOnboardingPage: React.FC<{ stepParam: string }> = ({ stepPar
   return (
     <div className="min-h-screen bg-[#F7F8F7] text-[#081611] py-10 px-4">
       <div className={`mx-auto space-y-6 ${step === 1 || step === 8 ? 'max-w-[920px]' : 'max-w-[560px]'}`}>
-        <div className="flex items-center justify-between">
-          <span className="text-[18px] font-semibold tracking-[-0.03em]">ajian labs</span>
+        <div className="flex items-center justify-between gap-3">
+          <AjianLogo variant="light" />
           <span className="text-[13px] text-[#4B5753] tabular-nums">{headerLabel}</span>
         </div>
         <ProgressBar valuePct={progressPct} />
@@ -735,8 +736,8 @@ export const RoleOnboardingPage: React.FC<{
   return (
     <div className="min-h-screen bg-[#F7F8F7] py-12 px-4">
       <div className="max-w-[560px] mx-auto space-y-6">
-        <div className="flex items-center justify-between text-[13px] text-[#4B5753]">
-          <span className="font-semibold text-[#081611] text-[16px]">ajian labs</span>
+        <div className="flex items-center justify-between gap-3 text-[13px] text-[#4B5753]">
+          <AjianLogo variant="light" />
           <span>Step {step} of 4</span>
         </div>
         <ProgressBar valuePct={(step / 4) * 100} />

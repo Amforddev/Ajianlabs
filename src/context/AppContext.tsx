@@ -139,7 +139,7 @@ export interface AppState {
   platformSettings: PlatformSettings;
 }
 
-const STORAGE_KEY = 'ajian_labs_prd_v04_state';
+const STORAGE_KEY = 'ajian_labs_prd_v05_state';
 
 const DEFAULT_LESSON_PROGRESS: Record<string, LessonStatus> = {
   'les-pd-1-1-1': 'complete',

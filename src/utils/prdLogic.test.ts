@@ -10,7 +10,83 @@ import {
   isInvestmentRiskMismatch,
   validatePayrollRun,
 } from './prdLogic';
+import {
+  buildGlobalSearchIndex,
+  countSearchCategories,
+  queryGlobalSearchIndex,
+} from './searchIndex';
+import { buildEmployerPayrollAnalytics } from './analyticsLogic';
 import { Attempt, SavingsGoal, TalentProfile } from '../types/prd';
+import {
+  INITIAL_CERTIFICATES,
+  INITIAL_EMPLOYERS,
+  INITIAL_EMPLOYMENTS,
+  INITIAL_ENROLLMENTS,
+  INITIAL_JOBS,
+  INITIAL_MENTORS,
+  INITIAL_PAYROLL_RUNS,
+  INITIAL_PAYSLIPS,
+  INITIAL_TALENT_PROFILES,
+  INITIAL_TRACKS,
+  INITIAL_USERS,
+} from '../data/prdSeedData';
+import type { AppState } from '../context/AppContext';
+
+function makeMockState(): AppState {
+  return {
+    currentUserId: 'user-employer-david',
+    isAuthenticated: true,
+    activeArea: 'employer',
+    activeDemoRole: 'employer',
+    users: INITIAL_USERS,
+    tracks: INITIAL_TRACKS,
+    mentors: INITIAL_MENTORS,
+    enrollments: INITIAL_ENROLLMENTS,
+    lessonProgress: {},
+    lessonNotes: {},
+    bookmarks: [],
+    onboarding: { completed: true, currentStep: 10, preferredTimes: [] },
+    tutorConversations: [],
+    escalatedQuestions: [],
+    sessions: [],
+    assessments: [],
+    attempts: [],
+    submissions: [],
+    certificates: INITIAL_CERTIFICATES,
+    talentProfiles: INITIAL_TALENT_PROFILES,
+    employers: INITIAL_EMPLOYERS,
+    jobs: INITIAL_JOBS,
+    applications: [],
+    savedCandidateIds: [],
+    compareCandidateIds: [],
+    interviews: [],
+    offers: [],
+    employments: INITIAL_EMPLOYMENTS,
+    payslips: INITIAL_PAYSLIPS,
+    payoutAccounts: [],
+    savingsGoals: [],
+    investmentProducts: [],
+    holdings: [],
+    riskProfiles: [],
+    trips: [],
+    travelDeals: [],
+    timeOffRequests: [],
+    payrollRuns: INITIAL_PAYROLL_RUNS,
+    threads: [],
+    notifications: [],
+    moderationReports: [],
+    waitlistEmails: [],
+    platformSettings: {
+      standardMonthlyNgn: 18000,
+      proMonthlyNgn: 35000,
+      creditPackNgn: 15000,
+      defaultExamPassPct: 70,
+      freeTutorDailyLimit: 20,
+      enableTravelDeals: true,
+      enableInvestments: true,
+    },
+  };
+}
 
 test('formatNgn formats amounts and hidden privacy mask cleanly', () => {
   assert.equal(formatNgn(412500), '₦412,500');
@@ -113,4 +189,42 @@ test('applyDepositToGoal marks goal reached when target is met', () => {
   const updated = applyDepositToGoal(goal, 50000, 'Salary auto-save');
   assert.equal(updated.savedNgn, 500000);
   assert.equal(updated.status, 'reached');
+});
+
+test('global search index matches candidates, payroll records, and courses/lessons instantly', () => {
+  const state = makeMockState();
+  const index = buildGlobalSearchIndex(state);
+
+  const candMatches = queryGlobalSearchIndex(index, 'Adebayo', 'candidate');
+  assert.ok(candMatches.length >= 1);
+  assert.equal(candMatches[0].route, '/employer/talent/user-adebayo');
+
+  const payrollMatches = queryGlobalSearchIndex(index, 'November', 'payroll');
+  assert.ok(payrollMatches.some((m) => m.categoryLabel === 'Payroll Run'));
+  assert.ok(payrollMatches.some((m) => m.categoryLabel === 'Payslip'));
+
+  const courseMatches = queryGlobalSearchIndex(index, 'Visual hierarchy', 'course');
+  assert.ok(courseMatches.some((m) => m.route === '/app/lesson/les-pd-2-1-1'));
+
+  const counts = countSearchCategories(index, 'Payflow');
+  assert.ok(counts.payroll >= 1);
+  assert.ok(counts.job >= 1);
+});
+
+test('buildEmployerPayrollAnalytics aggregates monthly trends and cross-border corridors accurately', () => {
+  const payflowTeam = INITIAL_EMPLOYMENTS.filter((e) => e.employerId === 'emp-payflow');
+  const payflowRuns = INITIAL_PAYROLL_RUNS.filter((r) => r.employerId === 'emp-payflow');
+  const analytics = buildEmployerPayrollAnalytics({
+    employments: payflowTeam,
+    payrollRuns: payflowRuns,
+  });
+
+  assert.equal(analytics.monthlyTrend.length, 4);
+  assert.equal(analytics.monthlyTrend[0].shortPeriod, "Aug '26");
+  assert.equal(analytics.monthlyTrend[3].shortPeriod, "Nov '26");
+  assert.equal(analytics.totalMonthlyNgn, 2800000);
+  assert.equal(analytics.corridorsCount, 4);
+  assert.ok(analytics.nonNgnSharePct > 50);
+  assert.equal(analytics.crossBorderDistribution[0].country, 'Nigeria');
+  assert.equal(analytics.crossBorderDistribution[0].headcount, 2);
 });

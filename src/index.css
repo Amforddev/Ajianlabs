@@ -59,6 +59,14 @@
     background-color: var(--cream);
     color: var(--ink-900);
   }
+
+  input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 2px rgba(30, 77, 59, 0.14);
+  }
 }
 
 .font-display {
@@ -82,6 +90,58 @@
 .bg-forest-radial {
   background-color: #081611;
   background-image: linear-gradient(180deg, #081611 0%, #0e261e 100%);
+}
+
+@keyframes ajianGlyphFloat {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-2.5px) scale(1.08); }
+  100% { transform: translateY(0) scale(1.04); }
+}
+
+@keyframes ajianGlyphSwing {
+  0% { transform: rotate(0deg) scale(1); }
+  30% { transform: rotate(-10deg) scale(1.08); }
+  65% { transform: rotate(7deg) scale(1.08); }
+  100% { transform: rotate(0deg) scale(1.04); }
+}
+
+@keyframes ajianGlyphPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  100% { transform: scale(1.06); }
+}
+
+@keyframes ajianGlyphSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  100% { transform: rotate(90deg) scale(1.06); }
+}
+
+.ajian-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.group:hover .ajian-glyph-float,
+.ajian-glyph-float:hover {
+  animation: ajianGlyphFloat 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.group:hover .ajian-glyph-swing,
+.ajian-glyph-swing:hover {
+  animation: ajianGlyphSwing 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.group:hover .ajian-glyph-pop,
+.ajian-glyph-pop:hover {
+  animation: ajianGlyphPop 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.group:hover .ajian-glyph-spin,
+.ajian-glyph-spin:hover {
+  animation: ajianGlyphSpin 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

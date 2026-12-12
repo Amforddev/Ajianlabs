@@ -49,7 +49,7 @@ function useMentorContext() {
 
 // MEN-01 · template: Dashboard
 export const MentorTodayPage: React.FC = () => {
-  const { navigate, hideMoney } = useApp();
+  const { state, navigate, hideMoney } = useApp();
   const { mentor, sessions, submissions, questions, mentees } = useMentorContext();
 
   const upcomingSessions = sessions.filter((s) => s.status === 'scheduled' || s.status === 'live');
@@ -111,7 +111,7 @@ export const MentorTodayPage: React.FC = () => {
             ) : (
               <div className="divide-y divide-[#EFF1F0]">
                 {upcomingSessions.map((ses) => {
-                  const learner = useApp().state.users.find((u) => u.id === ses.learnerId);
+                  const learner = state.users.find((u) => u.id === ses.learnerId);
                   return (
                     <div key={ses.id} className="py-3.5 flex flex-wrap items-center justify-between gap-3">
                       <div>

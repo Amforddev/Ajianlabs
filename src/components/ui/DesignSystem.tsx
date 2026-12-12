@@ -80,111 +80,212 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import ajianLogoUrl from '../../assets/images/ajianlabs-logo.png';
+import ajianLogoGreenUrl from '../../assets/images/ajianlabs-logo-green.png';
 import { useApp } from '../../context/AppContext';
 import { AppArea, GateItem } from '../../types/prd';
 import { formatNgn } from '../../utils/prdLogic';
+import {
+  buildGlobalSearchIndex,
+  countSearchCategories,
+  queryGlobalSearchIndex,
+  SearchCategory,
+} from '../../utils/searchIndex';
 
-// Helper glyph renderer by name string (PRD 6.1 & 6.10)
-export const GlyphIcon: React.FC<{ name: string; className?: string }> = ({ name, className = 'w-4 h-4' }) => {
+export const AjianLogo: React.FC<{
+  variant?: 'light' | 'dark';
+  compact?: boolean;
+  className?: string;
+}> = ({ variant = 'light', compact = false, className = '' }) => (
+  <span className={`inline-flex items-center gap-2.5 min-w-0 select-none ${className}`}>
+    <img
+      src={variant === 'dark' ? ajianLogoUrl : ajianLogoGreenUrl}
+      alt="Ajian Labs"
+      className={`${compact ? 'h-6' : 'h-7'} w-auto object-contain shrink-0`}
+    />
+    {!compact && (
+      <span
+        className={`text-[18px] leading-none font-semibold tracking-[-0.04em] whitespace-nowrap ${
+          variant === 'dark' ? 'text-white' : 'text-[#124527]'
+        }`}
+      >
+        ajian labs
+      </span>
+    )}
+  </span>
+);
+
+type GlyphMotionKind = 'float' | 'swing' | 'pop' | 'spin';
+
+const AMBIENT_GLYPHS = new Set([
+  'sprout',
+  'zap',
+  'plane',
+  'trending-up',
+  'compass',
+  'brain',
+  'bar-chart-3',
+  'line-chart',
+  'wallet',
+]);
+
+function resolveGlyphMeta(name: string): {
+  Icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
+  motionKind: GlyphMotionKind;
+} {
   switch (name) {
     case 'pen-tool':
-      return <PenTool className={className} aria-hidden="true" />;
+      return { Icon: PenTool, motionKind: 'swing' };
     case 'code':
-      return <Code className={className} aria-hidden="true" />;
+      return { Icon: Code, motionKind: 'pop' };
     case 'server':
-      return <Server className={className} aria-hidden="true" />;
+      return { Icon: Server, motionKind: 'pop' };
     case 'smartphone':
-      return <Smartphone className={className} aria-hidden="true" />;
+      return { Icon: Smartphone, motionKind: 'pop' };
     case 'bar-chart-3':
-      return <BarChart3 className={className} aria-hidden="true" />;
+      return { Icon: BarChart3, motionKind: 'float' };
     case 'brain':
-      return <Brain className={className} aria-hidden="true" />;
+      return { Icon: Brain, motionKind: 'pop' };
     case 'cloud':
-      return <Cloud className={className} aria-hidden="true" />;
+      return { Icon: Cloud, motionKind: 'float' };
     case 'shield':
-      return <Shield className={className} aria-hidden="true" />;
+      return { Icon: Shield, motionKind: 'pop' };
     case 'bug':
-      return <Bug className={className} aria-hidden="true" />;
+      return { Icon: Bug, motionKind: 'swing' };
     case 'layout-list':
-      return <LayoutList className={className} aria-hidden="true" />;
+      return { Icon: LayoutList, motionKind: 'pop' };
     case 'kanban-square':
-      return <KanbanSquare className={className} aria-hidden="true" />;
+      return { Icon: KanbanSquare, motionKind: 'pop' };
     case 'briefcase':
-      return <Briefcase className={className} aria-hidden="true" />;
+      return { Icon: Briefcase, motionKind: 'swing' };
     case 'megaphone':
-      return <Megaphone className={className} aria-hidden="true" />;
+      return { Icon: Megaphone, motionKind: 'swing' };
     case 'handshake':
-      return <Handshake className={className} aria-hidden="true" />;
+      return { Icon: Handshake, motionKind: 'pop' };
     case 'headphones':
-      return <Headphones className={className} aria-hidden="true" />;
+      return { Icon: Headphones, motionKind: 'swing' };
     case 'users':
-      return <Users className={className} aria-hidden="true" />;
+      return { Icon: Users, motionKind: 'pop' };
     case 'calculator':
-      return <Calculator className={className} aria-hidden="true" />;
+      return { Icon: Calculator, motionKind: 'pop' };
     case 'compass':
-      return <Compass className={className} aria-hidden="true" />;
+      return { Icon: Compass, motionKind: 'swing' };
     case 'hammer':
-      return <Hammer className={className} aria-hidden="true" />;
+      return { Icon: Hammer, motionKind: 'swing' };
     case 'sigma':
-      return <Sigma className={className} aria-hidden="true" />;
+      return { Icon: Sigma, motionKind: 'pop' };
     case 'list-checks':
-      return <ClipboardCheck className={className} aria-hidden="true" />;
+      return { Icon: ClipboardCheck, motionKind: 'pop' };
     case 'message-circle':
-      return <MessageCircle className={className} aria-hidden="true" />;
+      return { Icon: MessageCircle, motionKind: 'pop' };
     case 'palette':
-      return <Palette className={className} aria-hidden="true" />;
+      return { Icon: Palette, motionKind: 'swing' };
     case 'sprout':
-      return <Sprout className={className} aria-hidden="true" />;
+      return { Icon: Sprout, motionKind: 'float' };
     case 'book-open':
-      return <BookOpen className={className} aria-hidden="true" />;
+      return { Icon: BookOpen, motionKind: 'pop' };
     case 'folder-check':
-      return <FolderCheck className={className} aria-hidden="true" />;
+      return { Icon: FolderCheck, motionKind: 'pop' };
     case 'target':
-      return <Target className={className} aria-hidden="true" />;
+      return { Icon: Target, motionKind: 'pop' };
     case 'repeat':
-      return <Repeat className={className} aria-hidden="true" />;
+      return { Icon: Repeat, motionKind: 'spin' };
     case 'trending-up':
-      return <TrendingUp className={className} aria-hidden="true" />;
+      return { Icon: TrendingUp, motionKind: 'float' };
     case 'store':
-      return <Store className={className} aria-hidden="true" />;
+      return { Icon: Store, motionKind: 'pop' };
     case 'zap':
-      return <Zap className={className} aria-hidden="true" />;
+      return { Icon: Zap, motionKind: 'float' };
     case 'calendar':
-      return <Calendar className={className} aria-hidden="true" />;
+      return { Icon: Calendar, motionKind: 'swing' };
     case 'calendar-range':
-      return <CalendarRange className={className} aria-hidden="true" />;
+      return { Icon: CalendarRange, motionKind: 'swing' };
     case 'coffee':
-      return <Coffee className={className} aria-hidden="true" />;
+      return { Icon: Coffee, motionKind: 'swing' };
     case 'clock-2':
     case 'clock-5':
     case 'clock-9':
     case 'clock-12':
-      return <Clock className={className} aria-hidden="true" />;
+      return { Icon: Clock, motionKind: 'swing' };
     case 'sunrise':
-      return <Sunrise className={className} aria-hidden="true" />;
+      return { Icon: Sunrise, motionKind: 'float' };
     case 'sun':
-      return <Sun className={className} aria-hidden="true" />;
+      return { Icon: Sun, motionKind: 'spin' };
     case 'moon':
-      return <Moon className={className} aria-hidden="true" />;
+      return { Icon: Moon, motionKind: 'swing' };
     case 'calendar-days':
-      return <CalendarDays className={className} aria-hidden="true" />;
+      return { Icon: CalendarDays, motionKind: 'swing' };
     case 'clipboard-check':
-      return <ClipboardCheck className={className} aria-hidden="true" />;
+      return { Icon: ClipboardCheck, motionKind: 'pop' };
     case 'play':
-      return <Play className={className} aria-hidden="true" />;
+      return { Icon: Play, motionKind: 'pop' };
     case 'wallet':
-      return <Wallet className={className} aria-hidden="true" />;
+      return { Icon: Wallet, motionKind: 'pop' };
     case 'piggy-bank':
-      return <PiggyBank className={className} aria-hidden="true" />;
+      return { Icon: PiggyBank, motionKind: 'float' };
     case 'line-chart':
-      return <LineChart className={className} aria-hidden="true" />;
+      return { Icon: LineChart, motionKind: 'float' };
     case 'plane':
-      return <Plane className={className} aria-hidden="true" />;
+      return { Icon: Plane, motionKind: 'float' };
     case 'laptop':
-      return <Laptop className={className} aria-hidden="true" />;
+      return { Icon: Laptop, motionKind: 'pop' };
     default:
-      return <BookOpen className={className} aria-hidden="true" />;
+      return { Icon: BookOpen, motionKind: 'pop' };
   }
+}
+
+// Animated glyph renderer by name string (PRD 6.1 & 6.10)
+export const GlyphIcon: React.FC<{
+  name: string;
+  className?: string;
+  animated?: boolean;
+}> = ({ name, className = 'w-4 h-4', animated = true }) => {
+  const prefersReduced = useReducedMotion();
+  const { Icon, motionKind } = resolveGlyphMeta(name);
+  const enableMotion = animated && !prefersReduced;
+  const isAmbient = enableMotion && AMBIENT_GLYPHS.has(name);
+
+  if (!enableMotion) {
+    return <Icon className={className} aria-hidden={true} />;
+  }
+
+  const ambientAnimate =
+    motionKind === 'float'
+      ? { opacity: 1, scale: 1, y: [0, -1.5, 0] }
+      : motionKind === 'swing'
+      ? { opacity: 1, scale: 1, rotate: [0, -5, 4, 0] }
+      : { opacity: 1, scale: [1, 1.06, 1] };
+
+  return (
+    <motion.span
+      className={`ajian-glyph ajian-glyph-${motionKind}`}
+      initial={{ opacity: 0, scale: 0.78 }}
+      animate={isAmbient ? ambientAnimate : { opacity: 1, scale: 1 }}
+      transition={
+        isAmbient
+          ? {
+              opacity: { duration: 0.25 },
+              scale: { duration: 3.2, repeat: Infinity, ease: 'easeInOut' },
+              y: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' },
+              rotate: { duration: 3.6, repeat: Infinity, ease: 'easeInOut' },
+            }
+          : { type: 'spring', stiffness: 420, damping: 22 }
+      }
+      whileHover={
+        motionKind === 'spin'
+          ? { rotate: 90, scale: 1.08 }
+          : motionKind === 'swing'
+          ? { rotate: [-8, 6, 0], scale: 1.08 }
+          : motionKind === 'float'
+          ? { y: -2, scale: 1.1 }
+          : { scale: 1.15 }
+      }
+      aria-hidden="true"
+    >
+      <Icon className={className} aria-hidden={true} />
+    </motion.span>
+  );
 };
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -389,29 +490,31 @@ export const StatCard: React.FC<{
   actionLabel?: string;
   onAction?: () => void;
 }> = ({ icon, title, value, suffix, status, progressPct, caption, actionLabel, onAction }) => (
-  <Card>
-    <div className="flex items-center gap-2.5">
-      <div className="w-9 h-9 rounded-[8px] bg-[#EFF1F0] text-[#4B5753] flex items-center justify-center shrink-0">
-        <GlyphIcon name={icon} className="w-5 h-5" />
+  <Card className="group h-full flex flex-col justify-between transition-colors hover:border-[#C9D0CD]">
+    <div>
+      <div className="flex items-center gap-2.5">
+        <div className="w-9 h-9 rounded-[8px] bg-[#EFF1F0] text-[#4B5753] group-hover:bg-[#E6F0EA] group-hover:text-[#1E4D3B] transition-colors flex items-center justify-center shrink-0">
+          <GlyphIcon name={icon} className="w-5 h-5" />
+        </div>
+        <div className="text-[15px] font-medium text-[#081611] truncate">{title}</div>
       </div>
-      <div className="text-[15px] font-medium text-[#081611] truncate">{title}</div>
+
+      <div className="mt-4 flex flex-wrap items-baseline gap-2">
+        <div className="text-[28px] xl:text-[32px] leading-[36px] font-semibold tracking-[-0.02em] text-[#081611] tabular-nums">
+          {value}
+        </div>
+        {suffix && <span className="text-[13px] text-[#4B5753]">{suffix}</span>}
+        {status && <StatusPill tone={status.tone} label={status.label} />}
+      </div>
+
+      {typeof progressPct === 'number' && (
+        <div className="mt-3">
+          <ProgressBar valuePct={progressPct} />
+        </div>
+      )}
+
+      {caption && <p className="mt-2 text-[13px] text-[#4B5753]">{caption}</p>}
     </div>
-
-    <div className="mt-4 flex flex-wrap items-baseline gap-2">
-      <div className="text-[32px] leading-[36px] font-semibold tracking-[-0.02em] text-[#081611] tabular-nums">
-        {value}
-      </div>
-      {suffix && <span className="text-[13px] text-[#4B5753]">{suffix}</span>}
-      {status && <StatusPill tone={status.tone} label={status.label} />}
-    </div>
-
-    {typeof progressPct === 'number' && (
-      <div className="mt-3">
-        <ProgressBar valuePct={progressPct} />
-      </div>
-    )}
-
-    {caption && <p className="mt-2 text-[13px] text-[#4B5753]">{caption}</p>}
 
     {actionLabel && onAction && (
       <Button variant="secondary" size="md" chevron onClick={onAction} className="mt-5 w-full">
@@ -492,7 +595,7 @@ export const LevelStepper: React.FC<{
               </div>
               <div className={`h-0.5 flex-1 ${idx === 3 ? 'bg-transparent' : lvl < unlockedLevel ? 'bg-[#1E4D3B]' : 'bg-[#EFF1F0]'}`} />
             </div>
-            <span className={`mt-1.5 text-[12px] ${active ? 'font-medium text-[#081611]' : 'text-[#4B5753]'}`}>
+            <span className={`mt-1.5 text-[11px] sm:text-[12px] leading-tight px-0.5 ${active ? 'font-medium text-[#081611]' : 'text-[#4B5753]'}`}>
               {labels[idx]}
             </span>
           </button>
@@ -633,38 +736,69 @@ export const OptionTile: React.FC<{
     role={roleType}
     aria-checked={selected}
     onClick={onClick}
-    className={`group relative text-left rounded-[12px] border p-4 transition-all duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#1E4D3B] focus-visible:outline-offset-2 ${
+    className={`group relative w-full text-left rounded-[12px] border p-4 transition-all duration-150 cursor-pointer active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-[#1E4D3B] focus-visible:outline-offset-2 ${
       selected
-        ? 'bg-[#E6F0EA]/60 border-[#1E4D3B] ring-1 ring-[#1E4D3B]'
-        : 'bg-white border-[#E4E7E5] hover:bg-[#EFF1F0]/60'
-    } ${wide ? 'flex items-center gap-4' : 'flex flex-col justify-between min-h-[116px]'}`}
+        ? 'bg-[#E6F0EA]/65 border-[#1E4D3B] ring-1 ring-[#1E4D3B]'
+        : 'bg-white border-[#E4E7E5] hover:bg-[#EFF1F0]/60 hover:border-[#C9D0CD]'
+    } ${wide ? 'flex items-center gap-3.5 min-h-[68px]' : 'flex flex-col justify-between min-h-[120px]'}`}
   >
-    <div className="flex items-start justify-between gap-2 w-full">
-      <div
-        className={`w-9 h-9 rounded-[8px] flex items-center justify-center transition-transform duration-150 group-hover:-translate-y-0.5 shrink-0 ${
-          selected ? 'bg-[#1E4D3B] text-white' : 'bg-[#EFF1F0] text-[#4B5753] group-hover:text-[#1E4D3B]'
-        }`}
-      >
-        <GlyphIcon name={glyph} className="w-5 h-5" />
-      </div>
-      <div className="flex items-center gap-1.5">
-        {badgeText && <StatusPill tone="neutral" label={badgeText} />}
-        {selected ? (
-          <CheckCircle2 className="w-4 h-4 text-[#1E4D3B] shrink-0" aria-hidden="true" />
-        ) : (
-          typeof indexHint === 'number' &&
-          indexHint <= 9 && (
-            <span className="hidden sm:inline-block text-[11px] font-mono-tabular text-[#838A88] border border-[#E4E7E5] rounded px-1">
-              {indexHint}
-            </span>
-          )
-        )}
-      </div>
-    </div>
-    <div className={wide ? 'min-w-0 flex-1' : 'mt-3'}>
-      <div className="text-[15px] font-medium text-[#081611]">{label}</div>
-      {helper && <div className="text-[13px] text-[#4B5753] mt-0.5">{helper}</div>}
-    </div>
+    {wide ? (
+      <>
+        <div
+          className={`w-10 h-10 rounded-[8px] flex items-center justify-center transition-transform duration-150 group-hover:-translate-y-0.5 shrink-0 ${
+            selected ? 'bg-[#1E4D3B] text-white' : 'bg-[#EFF1F0] text-[#4B5753] group-hover:text-[#1E4D3B]'
+          }`}
+        >
+          <GlyphIcon name={glyph} className="w-5 h-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-[15px] font-medium text-[#081611] leading-snug">{label}</div>
+          {helper && <div className="text-[13px] text-[#4B5753] mt-0.5 leading-snug">{helper}</div>}
+        </div>
+        <div className="flex items-center gap-2 shrink-0 ml-2">
+          {badgeText && <StatusPill tone="neutral" label={badgeText} />}
+          {selected ? (
+            <CheckCircle2 className="w-4 h-4 text-[#1E4D3B] shrink-0" aria-hidden="true" />
+          ) : (
+            typeof indexHint === 'number' &&
+            indexHint <= 9 && (
+              <span className="hidden sm:inline-flex items-center justify-center min-w-[22px] h-[22px] text-[11px] font-mono-tabular text-[#838A88] border border-[#E4E7E5] rounded px-1">
+                {indexHint}
+              </span>
+            )
+          )}
+        </div>
+      </>
+    ) : (
+      <>
+        <div className="flex items-start justify-between gap-2 w-full">
+          <div
+            className={`w-9 h-9 rounded-[8px] flex items-center justify-center transition-transform duration-150 group-hover:-translate-y-0.5 shrink-0 ${
+              selected ? 'bg-[#1E4D3B] text-white' : 'bg-[#EFF1F0] text-[#4B5753] group-hover:text-[#1E4D3B]'
+            }`}
+          >
+            <GlyphIcon name={glyph} className="w-5 h-5" />
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {badgeText && <StatusPill tone="neutral" label={badgeText} />}
+            {selected ? (
+              <CheckCircle2 className="w-4 h-4 text-[#1E4D3B] shrink-0" aria-hidden="true" />
+            ) : (
+              typeof indexHint === 'number' &&
+              indexHint <= 9 && (
+                <span className="hidden sm:inline-flex items-center justify-center min-w-[20px] h-[20px] text-[11px] font-mono-tabular text-[#838A88] border border-[#E4E7E5] rounded px-1">
+                  {indexHint}
+                </span>
+              )
+            )}
+          </div>
+        </div>
+        <div className="mt-3 min-w-0">
+          <div className="text-[15px] font-medium text-[#081611] leading-snug">{label}</div>
+          {helper && <div className="text-[13px] text-[#4B5753] mt-0.5 leading-snug">{helper}</div>}
+        </div>
+      </>
+    )}
   </button>
 );
 
@@ -676,8 +810,8 @@ export const EmptyState: React.FC<{
   onAction?: () => void;
   primaryAction?: boolean;
 }> = ({ icon = 'folder-check', title, body, actionLabel, onAction, primaryAction = false }) => (
-  <div className="py-12 px-4 flex flex-col items-center text-center">
-    <div className="w-10 h-10 rounded-[8px] bg-[#EFF1F0] text-[#4B5753] flex items-center justify-center mb-3">
+  <div className="group py-12 px-4 flex flex-col items-center text-center">
+    <div className="w-10 h-10 rounded-[8px] bg-[#EFF1F0] text-[#4B5753] group-hover:bg-[#E6F0EA] group-hover:text-[#1E4D3B] transition-colors flex items-center justify-center mb-3">
       <GlyphIcon name={icon} className="w-5 h-5" />
     </div>
     <h3 className="text-[16px] font-medium text-[#081611]">{title}</h3>
@@ -1389,89 +1523,196 @@ export const TutorDrawer: React.FC = () => {
   );
 };
 
-// Command Palette (⌘K)
+// Global Search Index & Command Palette (⌘K)
+const SEARCH_CATEGORIES: { id: SearchCategory; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'candidate', label: 'Candidates' },
+  { id: 'payroll', label: 'Payroll' },
+  { id: 'course', label: 'Courses' },
+  { id: 'job', label: 'Jobs' },
+  { id: 'mentor', label: 'Mentors' },
+  { id: 'page', label: 'Pages' },
+];
+
 export const CommandPalette: React.FC = () => {
-  const { commandOpen, setCommandOpen, state, navigate, activeArea } = {
-    ...useApp(),
-    activeArea: useApp().state.activeArea,
-  };
+  const { commandOpen, setCommandOpen, state, navigate } = useApp();
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<SearchCategory>('all');
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  const employer = state.employers.find((e) => e.id === 'emp-payflow') ?? state.employers[0];
+  const blurCandidates = state.activeArea === 'employer' && employer?.verification !== 'verified';
+
+  const index = React.useMemo(
+    () => buildGlobalSearchIndex(state, { blurCandidates }),
+    [state, blurCandidates]
+  );
+
+  const counts = React.useMemo(() => countSearchCategories(index, query), [index, query]);
+  const results = React.useMemo(
+    () => queryGlobalSearchIndex(index, query, category, 24),
+    [index, query, category]
+  );
+
+  useEffect(() => {
+    setActiveIdx(0);
+  }, [query, category, commandOpen]);
 
   useEffect(() => {
     if (!commandOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setCommandOpen(false);
+      if (e.key === 'Escape') {
+        setCommandOpen(false);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActiveIdx((prev) => (results.length === 0 ? 0 : (prev + 1) % results.length));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActiveIdx((prev) => (results.length === 0 ? 0 : (prev - 1 + results.length) % results.length));
+      } else if (e.key === 'Enter' && results[activeIdx]) {
+        e.preventDefault();
+        setCommandOpen(false);
+        setQuery('');
+        navigate(results[activeIdx].route);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [commandOpen, setCommandOpen]);
+  }, [commandOpen, setCommandOpen, results, activeIdx, navigate]);
 
   if (!commandOpen) return null;
 
-  const q = query.trim().toLowerCase();
-  const commands = [
-    { group: 'Navigation', label: 'Go to Learner Home', route: '/app/home' },
-    { group: 'Navigation', label: 'Go to My Learning', route: '/app/learn' },
-    { group: 'Navigation', label: 'Go to Tutor', route: '/app/tutor' },
-    { group: 'Navigation', label: 'Go to Savings', route: '/hr/savings' },
-    { group: 'Navigation', label: 'Go to Pay', route: '/hr/pay' },
-    { group: 'Navigation', label: 'Go to Talent Board', route: '/employer/talent' },
-    { group: 'Navigation', label: 'Go to Mentor Today', route: '/mentor/home' },
-    { group: 'Navigation', label: 'Go to Admin Dashboard', route: '/admin/home' },
-    ...state.tracks
-      .filter((t) => t.status === 'live')
-      .map((t) => ({ group: 'Tracks', label: t.name, route: `/tracks/${t.id}` })),
-    ...state.jobs
-      .slice(0, 5)
-      .map((j) => ({ group: 'Jobs', label: `${j.title} · ${j.companyName}`, route: `/app/career/jobs/${j.id}` })),
-    ...state.mentors
-      .slice(0, 4)
-      .map((m) => ({ group: 'Mentors', label: `${m.name} · ${m.company}`, route: `/app/mentors/${m.userId}` })),
-  ].filter((c) => !q || c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q));
+  const iconForCategory = (cat: Exclude<SearchCategory, 'all'>) => {
+    switch (cat) {
+      case 'candidate':
+        return <Users className="w-4 h-4 text-[#1E4D3B]" aria-hidden="true" />;
+      case 'payroll':
+        return <Wallet className="w-4 h-4 text-[#1E4D3B]" aria-hidden="true" />;
+      case 'course':
+        return <BookOpen className="w-4 h-4 text-[#1E4D3B]" aria-hidden="true" />;
+      case 'job':
+        return <Briefcase className="w-4 h-4 text-[#1E4D3B]" aria-hidden="true" />;
+      case 'mentor':
+        return <UserCheck className="w-4 h-4 text-[#1E4D3B]" aria-hidden="true" />;
+      case 'page':
+        return <Compass className="w-4 h-4 text-[#4B5753]" aria-hidden="true" />;
+    }
+  };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#081611]/40 flex items-start justify-center pt-[15vh] px-4" onClick={() => setCommandOpen(false)}>
+    <div
+      className="fixed inset-0 z-50 bg-[#081611]/45 flex items-start justify-center pt-[10vh] px-4"
+      onClick={() => setCommandOpen(false)}
+    >
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
-        data-area={activeArea}
+        aria-label="Global search index"
+        data-area={state.activeArea}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[640px] rounded-[16px] bg-white shadow-[0_8px_40px_rgba(8,22,17,0.12)] border border-[#E4E7E5] overflow-hidden"
+        className="w-full max-w-[700px] rounded-[16px] bg-white shadow-[0_12px_48px_rgba(8,22,17,0.18)] border border-[#E4E7E5] overflow-hidden"
       >
-        <div className="flex items-center gap-3 px-4 h-12 border-b border-[#E4E7E5]">
-          <Search className="w-4 h-4 text-[#4B5753]" aria-hidden="true" />
+        <div className="flex items-center gap-3 px-4 h-13 border-b border-[#E4E7E5]">
+          <Search className="w-4 h-4 text-[#1E4D3B] shrink-0" aria-hidden="true" />
           <input
             autoFocus
+            aria-label="Search candidates, payroll records, and courses"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Find anything..."
-            className="flex-1 text-[15px] text-[#081611] placeholder:text-[#838A88] focus:outline-none"
+            placeholder="Search candidates, payroll records, courses, jobs..."
+            className="flex-1 min-w-0 text-[15px] text-[#081611] placeholder:text-[#838A88] focus:outline-none border-0 bg-transparent"
           />
+          {query && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setQuery('')}
+              className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[#4B5753] hover:bg-[#EFF1F0] cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
           <kbd className="text-[11px] font-mono-tabular px-1.5 py-0.5 border border-[#E4E7E5] rounded text-[#4B5753]">
             ESC
           </kbd>
         </div>
-        <div className="max-h-[340px] overflow-y-auto p-2">
-          {commands.length === 0 ? (
-            <div className="py-8 text-center text-[13px] text-[#4B5753]">No matches found.</div>
-          ) : (
-            commands.slice(0, 12).map((cmd) => (
+
+        <div className="px-4 py-2.5 border-b border-[#EFF1F0] bg-[#F7F8F7]/70 flex items-center gap-1.5 overflow-x-auto">
+          {SEARCH_CATEGORIES.map((tab) => {
+            const active = category === tab.id;
+            return (
               <button
-                key={`${cmd.group}-${cmd.label}`}
+                key={tab.id}
                 type="button"
-                onClick={() => {
-                  setCommandOpen(false);
-                  setQuery('');
-                  navigate(cmd.route);
-                }}
-                className="w-full flex items-center justify-between px-3 py-2.5 rounded-[8px] text-left hover:bg-[#EFF1F0] cursor-pointer"
+                onClick={() => setCategory(tab.id)}
+                className={`h-7 px-2.5 rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                  active
+                    ? 'bg-[#1E4D3B] text-white'
+                    : 'bg-white border border-[#E4E7E5] text-[#4B5753] hover:text-[#081611]'
+                }`}
               >
-                <span className="text-[14px] text-[#081611]">{cmd.label}</span>
-                <span className="text-[12px] text-[#4B5753]">{cmd.group}</span>
+                <span>{tab.label}</span>
+                <span className={`tabular-nums text-[11px] ${active ? 'text-white/80' : 'text-[#838A88]'}`}>
+                  {counts[tab.id]}
+                </span>
               </button>
-            ))
+            );
+          })}
+        </div>
+
+        <div className="max-h-[380px] overflow-y-auto p-2">
+          {results.length === 0 ? (
+            <div className="py-10 px-4 text-center">
+              <div className="text-[14px] font-medium text-[#081611]">No matching records</div>
+              <div className="text-[13px] text-[#4B5753] mt-1">
+                Try searching a candidate name, payroll month (e.g. November), or course skill.
+              </div>
+            </div>
+          ) : (
+            results.map((item, idx) => {
+              const isHighlighted = idx === activeIdx;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onMouseEnter={() => setActiveIdx(idx)}
+                  onClick={() => {
+                    setCommandOpen(false);
+                    setQuery('');
+                    navigate(item.route);
+                  }}
+                  className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-[10px] text-left cursor-pointer transition-colors ${
+                    isHighlighted ? 'bg-[#E6F0EA]/60' : 'hover:bg-[#EFF1F0]/70'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-8 h-8 rounded-[8px] bg-[#EFF1F0] flex items-center justify-center shrink-0">
+                      {iconForCategory(item.category)}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[14px] font-medium text-[#081611] truncate">{item.title}</div>
+                      <div className="text-[12px] text-[#4B5753] truncate">{item.subtitle}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {item.meta && (
+                      <span className="hidden sm:inline-block text-[12px] text-[#4B5753] tabular-nums">
+                        {item.meta}
+                      </span>
+                    )}
+                    <span className="px-2 py-0.5 rounded-[6px] bg-[#EFF1F0] text-[11px] font-medium text-[#4B5753]">
+                      {item.categoryLabel}
+                    </span>
+                  </div>
+                </button>
+              );
+            })
           )}
+        </div>
+
+        <div className="px-4 py-2 border-t border-[#EFF1F0] bg-[#F7F8F7] flex items-center justify-between text-[11px] text-[#4B5753]">
+          <span>Indexed {index.length} records (candidates, payroll, courses, jobs)</span>
+          <span className="hidden sm:inline">Use ↑ ↓ to navigate · Enter to open</span>
         </div>
       </div>
     </div>
@@ -1688,7 +1929,7 @@ export const AppShell: React.FC<{
                     setMobileMenuOpen(false);
                   }
                 }}
-                className={`w-full h-9 px-3 rounded-[8px] flex items-center justify-between gap-3 text-[15px] transition-colors cursor-pointer ${
+                className={`group w-full h-9 px-3 rounded-[8px] flex items-center justify-between gap-3 text-[15px] transition-colors cursor-pointer ${
                   item.lockedTooltip
                     ? 'text-[#838A88] hover:bg-[#EFF1F0]/60'
                     : isActive
@@ -1697,7 +1938,7 @@ export const AppShell: React.FC<{
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
-                  <span className={isActive ? 'text-[#081611]' : 'text-[#4B5753]'}>{item.icon}</span>
+                  <span className={`transition-transform duration-150 group-hover:scale-110 ${isActive ? 'text-[#124527]' : 'text-[#4B5753] group-hover:text-[#124527]'}`}>{item.icon}</span>
                   {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                 </span>
                 {!sidebarCollapsed && typeof item.badge === 'number' && item.badge > 0 && (
@@ -1744,64 +1985,69 @@ export const AppShell: React.FC<{
           sidebarCollapsed ? 'w-16 px-2' : 'w-[248px] px-4'
         }`}
       >
-        {/* Workspace header */}
-        <div className="h-14 border-b border-[#EFF1F0] flex items-center justify-between gap-2 relative">
+        {/* Brand Logo Header */}
+        <div className="h-14 border-b border-[#EFF1F0] flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => setAreaMenuOpen((v) => !v)}
-            className="flex items-center gap-2 min-w-0 cursor-pointer"
+            aria-label="Ajian Labs home"
+            onClick={() => navigate('/')}
+            className="flex items-center min-w-0 cursor-pointer rounded-[6px] focus-visible:outline-2 focus-visible:outline-[#1E4D3B]"
           >
-            <div className="w-6 h-6 rounded-[6px] bg-[#1E4D3B] text-white text-[12px] font-semibold flex items-center justify-center shrink-0">
-              A
-            </div>
-            {!sidebarCollapsed && (
-              <>
-                <span className="text-[15px] font-semibold text-[#081611] truncate">
-                  {areaLabels[area]}
-                </span>
-                {currentUser.roles.length > 1 && (
-                  <ChevronDown className="w-3.5 h-3.5 text-[#4B5753] shrink-0" aria-hidden="true" />
-                )}
-              </>
-            )}
+            <AjianLogo variant="light" compact={sidebarCollapsed} />
           </button>
 
           <button
             type="button"
-            aria-label="Collapse sidebar"
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             className="w-8 h-8 rounded-[6px] flex items-center justify-center text-[#4B5753] hover:bg-[#EFF1F0] cursor-pointer shrink-0"
           >
             {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
           </button>
+        </div>
 
-          {areaMenuOpen && currentUser.roles.length > 1 && (
-            <div className="absolute left-0 top-14 z-30 w-48 bg-white border border-[#E4E7E5] rounded-[12px] p-1.5 shadow-[0_8px_40px_rgba(8,22,17,0.12)]">
-              <button
-                type="button"
-                onClick={() => {
-                  setAreaMenuOpen(false);
-                  navigate('/app/home');
-                }}
-                className="w-full px-3 py-2 text-left text-[14px] rounded-[6px] hover:bg-[#EFF1F0] cursor-pointer"
-              >
-                Learning
-              </button>
-              {isEmployee && (
+        {/* Workspace Switcher Row */}
+        {!sidebarCollapsed && (
+          <div className="pt-3 pb-1 relative">
+            <button
+              type="button"
+              onClick={() => setAreaMenuOpen((v) => !v)}
+              className="w-full h-9 px-2.5 rounded-[8px] bg-[#F7F8F7] border border-[#E4E7E5] flex items-center justify-between gap-2 text-[13px] font-medium text-[#081611] hover:bg-[#EFF1F0] cursor-pointer"
+            >
+              <span className="truncate">{areaLabels[area]} workspace</span>
+              {currentUser.roles.length > 1 && (
+                <ChevronDown className="w-3.5 h-3.5 text-[#4B5753] shrink-0" aria-hidden="true" />
+              )}
+            </button>
+
+            {areaMenuOpen && currentUser.roles.length > 1 && (
+              <div className="absolute left-0 right-0 top-12 z-30 bg-white border border-[#E4E7E5] rounded-[12px] p-1.5 shadow-[0_8px_40px_rgba(8,22,17,0.12)]">
                 <button
                   type="button"
                   onClick={() => {
                     setAreaMenuOpen(false);
-                    navigate('/hr/home');
+                    navigate('/app/home');
                   }}
                   className="w-full px-3 py-2 text-left text-[14px] rounded-[6px] hover:bg-[#EFF1F0] cursor-pointer"
                 >
-                  Ajian Labs HR
+                  Learning
                 </button>
-              )}
-            </div>
-          )}
-        </div>
+                {isEmployee && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAreaMenuOpen(false);
+                      navigate('/hr/home');
+                    }}
+                    className="w-full px-3 py-2 text-left text-[14px] rounded-[6px] hover:bg-[#EFF1F0] cursor-pointer"
+                  >
+                    Ajian Labs HR
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {renderSidebarNav()}
 
@@ -1917,14 +2163,22 @@ export const AppShell: React.FC<{
 
         {/* Top Bar (56px) */}
         <header className="h-14 bg-white border-b border-[#E4E7E5] px-4 md:px-10 flex items-center justify-between gap-4 sticky top-0 z-20">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               aria-label="Open navigation menu"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden w-9 h-9 rounded-[8px] flex items-center justify-center text-[#081611] hover:bg-[#EFF1F0] cursor-pointer"
+              className="lg:hidden w-9 h-9 rounded-[8px] flex items-center justify-center text-[#081611] hover:bg-[#EFF1F0] cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Ajian Labs home"
+              onClick={() => navigate('/')}
+              className="lg:hidden shrink-0 cursor-pointer"
+            >
+              <AjianLogo variant="light" compact />
             </button>
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] min-w-0 overflow-hidden">
               {breadcrumbs.map((crumb, idx) => {
@@ -1953,13 +2207,13 @@ export const AppShell: React.FC<{
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
-              className="hidden sm:flex items-center justify-between w-[240px] lg:w-[280px] h-9 px-3 rounded-[8px] bg-[#EFF1F0] text-[13px] text-[#4B5753] hover:bg-[#E4E7E5]/60 cursor-pointer"
+              className="hidden sm:flex items-center justify-between w-[240px] lg:w-[290px] h-9 px-3 rounded-[8px] bg-[#EFF1F0] text-[13px] text-[#4B5753] hover:bg-[#E4E7E5]/60 cursor-pointer"
             >
-              <span className="flex items-center gap-2">
-                <Search className="w-4 h-4 text-[#4B5753]" aria-hidden="true" />
-                <span>Find anything...</span>
+              <span className="flex items-center gap-2 truncate">
+                <Search className="w-4 h-4 text-[#4B5753] shrink-0" aria-hidden="true" />
+                <span className="truncate">Search candidates, payroll, courses...</span>
               </span>
-              <kbd className="text-[11px] font-mono-tabular px-1.5 py-0.5 rounded bg-white border border-[#E4E7E5] text-[#4B5753]">
+              <kbd className="text-[11px] font-mono-tabular px-1.5 py-0.5 rounded bg-white border border-[#E4E7E5] text-[#4B5753] shrink-0">
                 ⌘K
               </kbd>
             </button>
@@ -2070,7 +2324,14 @@ export const AppShell: React.FC<{
       </div>
 
       {/* Mobile Navigation Drawer */}
-      <Drawer open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} title={areaLabels[area]}>
+      <Drawer
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        title={`Ajian Labs · ${areaLabels[area]}`}
+      >
+        <div className="mb-3 pb-3 border-b border-[#EFF1F0]">
+          <AjianLogo variant="light" />
+        </div>
         {renderSidebarNav()}
       </Drawer>
 

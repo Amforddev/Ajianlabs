@@ -9,8 +9,21 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { useApp } from '../../context/AppContext';
 import { ApplicationStage, Job, Offer } from '../../types/prd';
+import { buildEmployerPayrollAnalytics, NGN_PER_USD } from '../../utils/analyticsLogic';
 import {
   calculateReadinessScore,
   formatNgn,
@@ -54,15 +67,39 @@ function blurCandidateName(name: string, verified: boolean): string {
   return `${first} •••••`;
 }
 
+function formatAnalyticsAmount(amountNgn: number, currency: 'NGN' | 'USD', hideMoney: boolean, compact = false): string {
+  if (hideMoney) return '•••';
+  if (currency === 'USD') {
+    const usd = Math.round(amountNgn / NGN_PER_USD);
+    if (compact && usd >= 1000) return `$${(usd / 1000).toFixed(1)}k`;
+    return `$${usd.toLocaleString('en-US')}`;
+  }
+  if (compact) {
+    if (amountNgn >= 1_000_000) return `₦${(amountNgn / 1_000_000).toFixed(1)}M`;
+    if (amountNgn >= 1_000) return `₦${Math.round(amountNgn / 1_000)}k`;
+  }
+  return `₦${Math.round(amountNgn).toLocaleString('en-NG')}`;
+}
+
 // EMP-01 · template: Dashboard
 export const EmployerOverviewPage: React.FC = () => {
   const { navigate, decideTimeOff, hideMoney } = useApp();
-  const { employer, jobs, applications, interviews, team, timeOff } = useEmployerContext();
+  const { employer, jobs, applications, interviews, team, timeOff, payrollRuns } = useEmployerContext();
+  const [analyticsCurrency, setAnalyticsCurrency] = useState<'NGN' | 'USD'>('NGN');
 
   const openJobs = jobs.filter((j) => j.status === 'open').length;
   const shortlisted = applications.filter((a) => a.stage === 'shortlisted').length;
   const scheduledInterviews = interviews.filter((i) => i.status === 'scheduled').length;
   const pendingTimeOff = timeOff.filter((r) => r.status === 'pending');
+
+  const analytics = buildEmployerPayrollAnalytics({
+    employments: team,
+    payrollRuns,
+  });
+
+  const grossKey = analyticsCurrency === 'USD' ? 'grossUsd' : 'grossNgn';
+  const netKey = analyticsCurrency === 'USD' ? 'netUsd' : 'netNgn';
+  const corridorKey = analyticsCurrency === 'USD' ? 'monthlyUsd' : 'monthlyNgn';
 
   return (
     <AppShell
@@ -118,6 +155,270 @@ export const EmployerOverviewPage: React.FC = () => {
             onAction={() => navigate('/employer/payroll/run')}
           />
         </div>
+
+        {/* Workforce Payroll & Cross-Border Salary Distribution Analytics */}
+        <Card className="space-y-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="text-[18px] font-medium text-[#081611] tracking-[-0.01em]">
+                Workforce payroll &amp; cross-border distribution
+              </h2>
+              <p className="text-[13px] text-[#4B5753] mt-0.5">
+                Monthly gross vs. net payroll settlements and regional currency allocation across {analytics.corridorsCount} active corridors.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label="Analytics currency"
+                className="inline-flex items-center p-1 rounded-[8px] bg-[#F7F8F7] border border-[#E4E7E5]"
+              >
+                {(['NGN', 'USD'] as const).map((curr) => (
+                  <button
+                    key={curr}
+                    type="button"
+                    onClick={() => setAnalyticsCurrency(curr)}
+                    className={`h-7 px-3 rounded-[6px] text-[12px] font-medium cursor-pointer transition-colors ${
+                      analyticsCurrency === curr
+                        ? 'bg-[#1E4D3B] text-white'
+                        : 'text-[#4B5753] hover:text-[#081611]'
+                    }`}
+                  >
+                    {curr}
+                  </button>
+                ))}
+              </div>
+              <Button variant="secondary" size="sm" chevron onClick={() => navigate('/employer/payroll')}>
+                Payroll ledger
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="rounded-[8px] bg-[#F7F8F7] border border-[#EFF1F0] px-4 py-3">
+              <div className="text-[12px] text-[#4B5753]">Monthly commitment</div>
+              <div className="mt-1 text-[20px] font-semibold text-[#081611] tabular-nums">
+                {formatAnalyticsAmount(analytics.totalMonthlyNgn, analyticsCurrency, hideMoney)}
+              </div>
+              <div className="text-[12px] text-[#4B5753] mt-0.5">{team.length} active employees</div>
+            </div>
+            <div className="rounded-[8px] bg-[#F7F8F7] border border-[#EFF1F0] px-4 py-3">
+              <div className="text-[12px] text-[#4B5753]">Cross-border share</div>
+              <div className="mt-1 text-[20px] font-semibold text-[#081611] tabular-nums">
+                {analytics.nonNgnSharePct}%
+              </div>
+              <div className="text-[12px] text-[#4B5753] mt-0.5">Outside primary NGN corridor</div>
+            </div>
+            <div className="rounded-[8px] bg-[#F7F8F7] border border-[#EFF1F0] px-4 py-3">
+              <div className="text-[12px] text-[#4B5753]">Active corridors</div>
+              <div className="mt-1 text-[20px] font-semibold text-[#081611] tabular-nums">
+                {analytics.corridorsCount}
+              </div>
+              <div className="text-[12px] text-[#4B5753] mt-0.5 truncate">
+                {analytics.crossBorderDistribution.map((c) => c.currency).join(' · ')}
+              </div>
+            </div>
+            <div className="rounded-[8px] bg-[#F7F8F7] border border-[#EFF1F0] px-4 py-3">
+              <div className="text-[12px] text-[#4B5753]">Settled across {analytics.monthlyTrend.length} runs</div>
+              <div className="mt-1 text-[20px] font-semibold text-[#081611] tabular-nums">
+                {formatAnalyticsAmount(analytics.ytdSettledNgn, analyticsCurrency, hideMoney, true)}
+              </div>
+              <div className="text-[12px] text-[#4B5753] mt-0.5">Gross disbursed to date</div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 pt-1">
+            {/* Monthly Workforce Payroll Trend */}
+            <div className="xl:col-span-7 min-w-0 rounded-[10px] border border-[#EFF1F0] p-4 bg-[#FFFFFA]">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 className="text-[15px] font-medium text-[#081611]">Monthly workforce payroll trend</h3>
+                  <p className="text-[12px] text-[#4B5753]">Gross commitment vs. net employee disbursement</p>
+                </div>
+                <div className="flex items-center gap-4 text-[12px] text-[#4B5753]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#1E4D3B]" />
+                    Gross
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#9CA64F]" />
+                    Net payout
+                  </span>
+                </div>
+              </div>
+              <div className="h-[250px] w-full min-w-0">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <AreaChart data={analytics.monthlyTrend} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="ajianGrossFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#1E4D3B" stopOpacity={0.22} />
+                        <stop offset="95%" stopColor="#1E4D3B" stopOpacity={0.02} />
+                      </linearGradient>
+                      <linearGradient id="ajianNetFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#9CA64F" stopOpacity={0.22} />
+                        <stop offset="95%" stopColor="#9CA64F" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EFF1F0" />
+                    <XAxis
+                      dataKey="shortPeriod"
+                      tick={{ fontSize: 12, fill: '#4B5753' }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      width={56}
+                      tick={{ fontSize: 11, fill: '#4B5753' }}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(v: number) =>
+                        hideMoney
+                          ? '•••'
+                          : analyticsCurrency === 'USD'
+                          ? `$${v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v}`
+                          : `₦${v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : `${Math.round(v / 1000)}k`}`
+                      }
+                    />
+                    <Tooltip
+                      content={({ active, payload }) => {
+                        if (!active || !payload?.length) return null;
+                        const point = payload[0].payload as (typeof analytics.monthlyTrend)[number];
+                        return (
+                          <div className="rounded-[10px] border border-[#E4E7E5] bg-white px-3.5 py-2.5 shadow-[0_8px_24px_rgba(8,22,17,0.12)] text-[12px]">
+                            <div className="font-semibold text-[#081611] mb-1.5">
+                              {point.period} · {point.headcount} staff
+                            </div>
+                            <div className="flex items-center justify-between gap-4 text-[#4B5753]">
+                              <span>Gross payroll</span>
+                              <span className="font-medium text-[#081611] tabular-nums">
+                                {formatAnalyticsAmount(point.grossNgn, analyticsCurrency, hideMoney)}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 text-[#4B5753] mt-0.5">
+                              <span>Net payout</span>
+                              <span className="font-medium text-[#1E4D3B] tabular-nums">
+                                {formatAnalyticsAmount(point.netNgn, analyticsCurrency, hideMoney)}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 text-[#4B5753] mt-0.5">
+                              <span>Tax &amp; deductions</span>
+                              <span className="tabular-nums">
+                                {formatAnalyticsAmount(point.deductionsNgn, analyticsCurrency, hideMoney)}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey={grossKey}
+                      stroke="#1E4D3B"
+                      strokeWidth={2.5}
+                      fillOpacity={1}
+                      fill="url(#ajianGrossFill)"
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey={netKey}
+                      stroke="#9CA64F"
+                      strokeWidth={2}
+                      fillOpacity={1}
+                      fill="url(#ajianNetFill)"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Cross-Border Salary Distribution */}
+            <div className="xl:col-span-5 min-w-0 rounded-[10px] border border-[#EFF1F0] p-4 bg-[#FFFFFA] flex flex-col justify-between">
+              <div>
+                <h3 className="text-[15px] font-medium text-[#081611]">Cross-border salary distribution</h3>
+                <p className="text-[12px] text-[#4B5753] mb-3">
+                  Monthly allocation converted to {analyticsCurrency} with local payout estimates
+                </p>
+                <div className="h-[170px] w-full min-w-0">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                    <BarChart
+                      data={analytics.crossBorderDistribution}
+                      layout="vertical"
+                      margin={{ top: 0, right: 16, left: 4, bottom: 0 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#EFF1F0" />
+                      <XAxis
+                        type="number"
+                        tick={{ fontSize: 11, fill: '#4B5753' }}
+                        axisLine={false}
+                        tickLine={false}
+                        tickFormatter={(v: number) =>
+                          hideMoney
+                            ? '•••'
+                            : analyticsCurrency === 'USD'
+                            ? `$${v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v}`
+                            : `₦${v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : `${Math.round(v / 1000)}k`}`
+                        }
+                      />
+                      <YAxis
+                        type="category"
+                        dataKey="country"
+                        width={102}
+                        tick={{ fontSize: 12, fill: '#081611' }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <Tooltip
+                        cursor={{ fill: '#EFF1F0', fillOpacity: 0.5 }}
+                        content={({ active, payload }) => {
+                          if (!active || !payload?.length) return null;
+                          const item = payload[0].payload as (typeof analytics.crossBorderDistribution)[number];
+                          return (
+                            <div className="rounded-[10px] border border-[#E4E7E5] bg-white px-3.5 py-2.5 shadow-[0_8px_24px_rgba(8,22,17,0.12)] text-[12px]">
+                              <div className="font-semibold text-[#081611]">{item.corridor}</div>
+                              <div className="text-[#4B5753] mt-1">
+                                {item.headcount} {item.headcount === 1 ? 'employee' : 'employees'} · {item.sharePct}% of payroll
+                              </div>
+                              <div className="font-medium text-[#1E4D3B] mt-1 tabular-nums">
+                                {formatAnalyticsAmount(item.monthlyNgn, analyticsCurrency, hideMoney)} ({hideMoney ? '•••' : item.localEstimateLabel})
+                              </div>
+                            </div>
+                          );
+                        }}
+                      />
+                      <Bar dataKey={corridorKey} radius={[0, 6, 6, 0]} barSize={20}>
+                        {analytics.crossBorderDistribution.map((entry) => (
+                          <Cell key={entry.corridor} fill={entry.fill} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              <div className="mt-3 pt-3 border-t border-[#EFF1F0] space-y-2">
+                {analytics.crossBorderDistribution.map((row) => (
+                  <div key={row.corridor} className="flex items-center justify-between gap-2 text-[12px]">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: row.fill }}
+                        aria-hidden="true"
+                      />
+                      <span className="font-medium text-[#081611] truncate">{row.corridor}</span>
+                      <span className="text-[#4B5753] shrink-0">
+                        · {row.headcount} {row.headcount === 1 ? 'staff' : 'staff'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0 tabular-nums">
+                      <span className="text-[#4B5753]">{hideMoney ? '•••' : row.localEstimateLabel}</span>
+                      <span className="font-semibold text-[#081611] w-9 text-right">{row.sharePct}%</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Card>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card title="Hiring pipeline" actionLabel="Open board" onAction={() => navigate('/employer/jobs')}>
@@ -1396,6 +1697,11 @@ export const EmployerTeamPage: React.FC = () => {
           columns={[
             { key: 'name', header: 'Employee', render: (r) => r.employeeName },
             { key: 'role', header: 'Role', render: (r) => r.role },
+            {
+              key: 'corridor',
+              header: 'Corridor',
+              render: (r) => `${r.country ?? 'Nigeria'} · ${r.currency ?? 'NGN'}`,
+            },
             { key: 'start', header: 'Start date', render: (r) => r.startDate },
             {
               key: 'salary',

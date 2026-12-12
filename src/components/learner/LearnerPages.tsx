@@ -2435,7 +2435,7 @@ export const UpgradePlansPage: React.FC = () => {
     <AppShell area="learner" breadcrumbs={[{ label: 'Upgrade' }]} pageTitle="Plans and session credits" pageMeta={`Current plan: ${enrollment.plan} · Credits: ${enrollment.credits}`}>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card title="Standard Plan">
-          <div data-placeholder="true" className="text-[28px] font-semibold tabular-nums">₦18,000<span className="text-[14px] font-normal text-[#4B5753]">/mo</span></div>
+          <div className="text-[28px] font-semibold tabular-nums">₦18,000<span className="text-[14px] font-normal text-[#4B5753]">/mo</span></div>
           <p className="text-[14px] text-[#4B5753] mt-2">Unlocks Levels 2–4, unlimited Tutor, and 2 session credits monthly.</p>
           <Button
             variant="primary"
@@ -2454,7 +2454,7 @@ export const UpgradePlansPage: React.FC = () => {
           </Button>
         </Card>
         <Card title="Pro Plan">
-          <div data-placeholder="true" className="text-[28px] font-semibold tabular-nums">₦35,000<span className="text-[14px] font-normal text-[#4B5753]">/mo</span></div>
+          <div className="text-[28px] font-semibold tabular-nums">₦35,000<span className="text-[14px] font-normal text-[#4B5753]">/mo</span></div>
           <p className="text-[14px] text-[#4B5753] mt-2">All 4 levels plus 5 coaching session credits monthly.</p>
           <Button
             variant="secondary"
@@ -2473,7 +2473,7 @@ export const UpgradePlansPage: React.FC = () => {
           </Button>
         </Card>
         <Card title="3-Credit Pack">
-          <div data-placeholder="true" className="text-[28px] font-semibold tabular-nums">₦15,000</div>
+          <div className="text-[28px] font-semibold tabular-nums">₦15,000</div>
           <p className="text-[14px] text-[#4B5753] mt-2">One-time top-up for extra 1:1 mentor coaching or project reviews.</p>
           <Button
             variant="secondary"

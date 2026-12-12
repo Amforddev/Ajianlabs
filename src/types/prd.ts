@@ -427,6 +427,9 @@ export interface Employment {
   endDate?: string;
   salaryNgn: number;
   payFrequency: 'Monthly' | 'Bi-weekly';
+  country?: string;
+  region?: 'West Africa' | 'East Africa' | 'UK & Europe' | 'North America';
+  currency?: 'NGN' | 'KES' | 'GHS' | 'GBP' | 'USD';
   hrActivated: boolean;
   kycStatus: 'not_started' | 'verifying' | 'verified' | 'failed';
   leaveBalance: { annual: number; sick: number; other: number };
