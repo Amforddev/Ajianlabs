@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Preserved existing Ajian Labs tokens */
+    --ajian-forest: #081611;
+    --ajian-forest-card: #0e2019;
+    --ajian-forest-glow: #132d22;
+    --ajian-ivory: #fffffa;
+    --ajian-stone: #f3f4ee;
+    --ajian-yellow: #f5f378;
+    --ajian-yellow-hover: #ecea62;
+    --ajian-olive: #9ca64f;
+    --ajian-lavender: #efe6f8;
+    --ajian-lemon-badge: #faf8b8;
+    --ajian-ink: #081611;
+    --ajian-muted: #5a635e;
+
+    /* Extracted semantic app design tokens */
+    --ink-900: #081611;
+    --ink-800: #0e261e;
+    --ink-600: #4b5753;
+    --ink-400: #838a88;
+    --ink-200: #e4e7e5;
+    --ink-100: #eff1f0;
+    --canvas: #f7f8f7;
+    --surface: #ffffff;
+    --cream: #fffffa;
+    --brand-700: #163b2d;
+    --brand-600: #1e4d3b;
+    --brand-100: #e6f0ea;
+    --accent-400: #f5f378;
+    --accent-100: #fefdc8;
+
+    --status-success-text: #1e7a4c;
+    --status-success-bg: #e8f5ee;
+    --status-warning-text: #8a6a00;
+    --status-warning-bg: #fdf6d8;
+    --status-danger-text: #b42318;
+    --status-danger-bg: #fdecea;
+    --status-info-text: #1d5fa8;
+    --status-info-bg: #eaf2fc;
+
+    --shadow-float: 0 8px 40px rgba(8, 22, 17, 0.12);
+    --font-sans: "Switzer", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--cream);
+    color: var(--ink-900);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--cream);
+    color: var(--ink-900);
+  }
+}
+
+.font-display {
+  font-family: var(--font-sans);
+  letter-spacing: -0.03em;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.bg-forest-radial {
+  background-color: #081611;
+  background-image: linear-gradient(180deg, #081611 0%, #0e261e 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

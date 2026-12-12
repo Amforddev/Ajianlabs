@@ -1,0 +1,6 @@
+{
+  "name": "Ajian Labs",
+  "description": "Ajian Labs — The AI-native talent and workforce platform for modern recruiting, people operations, and payroll.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
